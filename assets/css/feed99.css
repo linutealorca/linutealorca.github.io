@@ -171,6 +171,20 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 @media (max-width: 600px) { .wa-float span { display: none; } .wa-float { padding: .9rem; } }
 .draft-flag { position: fixed; left: 1rem; bottom: 1rem; z-index: 44; font-family: var(--f-mono); font-size: .64rem; letter-spacing: .06em; text-transform: uppercase; background: var(--plum); color: var(--turmeric); padding: .4rem .7rem; border-radius: 999px; opacity: .85; }
 
+/* ---------- feed99.studios logo ---------- */
+.logo__mark { font-size: 1.85rem; }
+.logo__dot { display: inline-block; width: .17em; height: .17em; border-radius: 50%; background: var(--turmeric); margin: 0 .05em 0 .06em; align-self: flex-end; transform: translateY(-.1em); flex: none; }
+.logo__tld { font-weight: 300; font-variation-settings: "opsz" 96, "wght" 300; letter-spacing: -.03em; color: var(--plum-3); }
+.site-footer .logo__tld, .on-dark .logo__tld, .foot__wordmark .logo__tld, .dark-top .site-header:not(.is-scrolled) .logo__tld, .menu .logo__tld { color: var(--mist); }
+.site-footer .logo__mark { font-size: 2.2rem; }
+.foot__wordmark { font-size: clamp(3rem, 11.4vw, 10.5rem); }
+.foot__wordmark .logo__feed { color: var(--plum-3); }
+.foot__wordmark .logo__tld { color: var(--plum-3); }
+@media (min-width: 1081px) and (max-width: 1220px) { .site-header .logo__mark { font-size: 1.6rem; } }
+@media (max-width: 600px) { .site-header .logo__mark { font-size: 1.6rem; } .site-footer .logo__mark { font-size: 1.9rem; } }
+/* home opens on turmeric: the dot turns red there so it stays visible */
+.sun-top .site-header:not(.is-scrolled) .logo__dot { background: var(--kumkum); }
+
 /* ==== src/styles/components/buttons.css ==== */
 /* Buttons */
 .btn { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; text-decoration: none; padding: .95rem 1.5rem; border-radius: 999px; border: 0; cursor: pointer; background: var(--plum); color: var(--malli); transition: transform .3s var(--ease), background .3s, color .3s; white-space: nowrap; }
@@ -275,6 +289,11 @@ html:not(.js-motion) .preloader, .preloader.is-skip { display: none; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
   .cursor, .preloader { display: none !important; }
 }
+
+/* opener: dot in plum so it shows on the turmeric background; "studios" fades in after */
+.preloader__logo { font-size: clamp(2.6rem, 9vw, 7.5rem); }
+.preloader .logo__dot { background: var(--plum); }
+.preloader__tld { color: var(--plum-3); }
 
 /* ==== src/styles/sections/hero.css ==== */
 /* Home hero: headline over a moving wall of feed tiles */

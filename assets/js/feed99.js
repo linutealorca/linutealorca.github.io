@@ -445,6 +445,7 @@ F99.module("preloader", ({ $, env }) => {
     // about 4 s in total: "feed" rises, 99 pops, the bar fills, a short pause on the full logo, then the panel lifts
     .from($(".preloader__mask b", pre), { yPercent: 110, duration: 1.1, ease: "power4.out", delay: .2 })
     .from($(".preloader__logo i", pre), { scale: 0, rotate: -40, duration: .8, ease: "back.out(2.4)" }, "-=.35")
+    .from($(".preloader__tld", pre), { opacity: 0, x: -20, duration: .7, ease: "power3.out" }, "-=.35")
     .from($(".preloader__cap", pre), { opacity: 0, y: 10, duration: .6 }, "<")
     .fromTo($(".preloader__bar span", pre), { scaleX: 0 }, { scaleX: 1, duration: 1.3, ease: "power2.inOut" }, "<")
     .to(pre, { yPercent: -100, duration: 1.2, ease: "power4.inOut", delay: .4 });
