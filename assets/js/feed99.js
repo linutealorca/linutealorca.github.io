@@ -259,7 +259,7 @@ F99.module("hero", ({ $, env }) => {
 /* Hero wall videos: each clip loads only when its card first comes into view, and plays only
    while visible, so the page stays fast. With reduced motion the poster image stays instead. */
 F99.module("hero-video", ({ $$, env }) => {
-  const vids = $$(".hero__wall .tile__vid");
+  const vids = $$(".hero__wall .tile__vid, video[data-autoplay]");
   if (!vids.length || env.reduce) return;
   const io = new IntersectionObserver((entries) => {
     entries.forEach(({ target: v, isIntersecting }) => {
@@ -322,6 +322,95 @@ F99.module("every-feed", ({ $, $$, env }) => {
           "-=0.3");
     },
   });
+});
+
+/* ==== src/scripts/modules/inner-wow.js ==== */
+/* Inner-page motion: hero brief cards, rise-in step cards, team flow, horizontal services on desktop,
+   stacking case cards, scroll-linked text bands and tilt-on-hover cards.
+   Every effect checks that its elements exist, so the module is safe on every page. */
+F99.module("inner-wow", ({ $, $$, env }) => {
+  if (!env.motion) return;
+
+  // 1. Page hero card: drops in, then its items tick on one by one
+  $$(".hcard").forEach((card) => {
+    const items = $$(".hcard__list li", card);
+    const tl = gsap.timeline({ delay: 0.5 });
+    tl.from(card, { y: 50, rotation: 6, autoAlpha: 0, duration: 0.9, ease: "power3.out" })
+      .from(items, { x: -18, autoAlpha: 0, duration: 0.45, stagger: 0.12, ease: "power2.out" }, "-=0.35")
+      .from($$("i", card), { scale: 0, duration: 0.4, stagger: 0.12, ease: "back.out(2.4)" }, "<0.15");
+    gsap.to(card, { yPercent: -12, ease: "none", scrollTrigger: { trigger: card.closest("section"), start: "top top", end: "bottom top", scrub: true } });
+  });
+
+  // Team flow: builds from your leadership down to the specialists when it comes into view
+  $$(".flow").forEach((flow) => {
+    const parts = [...flow.children];
+    gsap.set(parts, { autoAlpha: 0, y: 24 });
+    ScrollTrigger.create({ trigger: flow, start: "top 78%", once: true, onEnter: () => {
+      const tl = gsap.timeline();
+      parts.forEach((p) => {
+        if (p.classList.contains("flow__lvl--team")) {
+          tl.to(p, { autoAlpha: 1, y: 0, duration: 0.3 }).from(p.children, { y: 30, autoAlpha: 0, duration: 0.5, stagger: 0.08, ease: "back.out(1.6)" }, "<");
+        } else tl.to(p, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, "-=0.15");
+      });
+    } });
+  });
+
+  // 2. Steps: the cards rise in one after another
+  $$(".steps").forEach((list) => {
+    const items = $$("li", list);
+    gsap.set(items, { y: 40, autoAlpha: 0 });
+    ScrollTrigger.create({ trigger: list, start: "top 82%", once: true, onEnter: () => {
+      gsap.to(items, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.12, ease: "power3.out" });
+    } });
+  });
+
+  // 3. What we do: the six services scroll sideways while the section is pinned (desktop only)
+  const areas = $(".areas");
+  if (areas && matchMedia("(min-width: 1025px)").matches) {
+    areas.classList.add("areas--h");
+    const track = $(".areas__track", areas);
+    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+    gsap.to(track, {
+      x: () => -dist(), ease: "none",
+      scrollTrigger: { trigger: areas, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 1, invalidateOnRefresh: true,
+        onUpdate: (s) => areas.style.setProperty("--p", s.progress.toFixed(3)) },
+    });
+  }
+
+  // 4. Work: each case card shrinks and dims as the next one slides over it
+  const cards = $$(".case-card");
+  cards.forEach((card, i) => {
+    const next = cards[i + 1];
+    if (!next) return;
+    gsap.fromTo(card, { scale: 1, filter: "brightness(1)" }, { scale: 0.92, filter: "brightness(0.6)", ease: "none", immediateRender: false, scrollTrigger: { trigger: next, start: "top 85%", end: "top 6.5rem", scrub: true } });
+  });
+
+  // 5. About: two text bands slide in opposite directions with the scroll
+  $$(".say-band").forEach((band) => {
+    const [a, b] = $$(".say-band__line", band);
+    const st = { trigger: band, start: "top bottom", end: "bottom top", scrub: true };
+    if (a) gsap.fromTo(a, { xPercent: 0 }, { xPercent: -22, ease: "none", scrollTrigger: st });
+    if (b) gsap.fromTo(b, { xPercent: -10 }, { xPercent: 12, ease: "none", scrollTrigger: { ...st } });
+  });
+
+  // 6. Cards tilt gently towards the pointer (mouse and trackpad only)
+  if (env.finePointer) {
+    $$("[data-tilt]").forEach((el) => {
+      const rx = gsap.quickTo(el, "rotationX", { duration: 0.5, ease: "power3.out" });
+      const ry = gsap.quickTo(el, "rotationY", { duration: 0.5, ease: "power3.out" });
+      gsap.set(el, { transformPerspective: 900 });
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        ry(((e.clientX - r.left) / r.width - 0.5) * 8);
+        rx(-((e.clientY - r.top) / r.height - 0.5) * 8);
+      });
+      el.addEventListener("pointerleave", () => { rx(0); ry(0); });
+    });
+  }
+
+  // Pins change page height: re-measure every trigger in page order
+  ScrollTrigger.sort();
+  ScrollTrigger.refresh();
 });
 
 /* ==== src/scripts/modules/marquee.js ==== */
