@@ -428,18 +428,19 @@ F99.module("marquee", ({ $$, env }) => {
 });
 
 /* ==== src/scripts/modules/preloader.js ==== */
-/* Preloader (home only, once per session): "Feed" rises, the 99 badge pops, a thin bar fills,
+/* Preloader (home only, on a first visit and on every refresh; skipped when arriving from another page of the site): "Feed" rises, the 99 badge pops, a thin bar fills,
    then the panel lifts and starts the intro. Must run last: it calls F99.intro() from the reveal module. */
 F99.module("preloader", ({ $, env }) => {
   const pre = $(".preloader");
-  const firstVisit = !sessionStorage.getItem("f99-seen");
+  const nav = performance.getEntriesByType("navigation")[0];
+  const reload = nav ? nav.type === "reload" : performance.navigation?.type === 1;
+  const fromSite = !reload && document.referrer && new URL(document.referrer).origin === location.origin;
 
-  if (!pre || !env.motion || !firstVisit) {
+  if (!pre || !env.motion || fromSite) {
     pre?.classList.add("is-skip");
     return F99.intro();
   }
 
-  sessionStorage.setItem("f99-seen", "1");
   F99.lenis?.stop();
   gsap.timeline({ onComplete: () => { pre.remove(); F99.lenis?.start(); F99.intro(); } })
     // about 4 s in total: "feed" rises, 99 pops, the bar fills, a short pause on the full logo, then the panel lifts
