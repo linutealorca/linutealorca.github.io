@@ -326,7 +326,7 @@ F99.module("every-feed", ({ $, $$, env }) => {
 
 /* ==== src/scripts/modules/inner-wow.js ==== */
 /* Inner-page motion: hero brief cards, rise-in step cards, team flow, horizontal services on desktop,
-   stacking case cards, scroll-linked text bands and tilt-on-hover cards.
+   scroll-linked text bands and tilt-on-hover cards.
    Every effect checks that its elements exist, so the module is safe on every page. */
 F99.module("inner-wow", ({ $, $$, env }) => {
   if (!env.motion) return;
@@ -377,15 +377,7 @@ F99.module("inner-wow", ({ $, $$, env }) => {
     });
   }
 
-  // 4. Work: each case card shrinks and dims as the next one slides over it
-  const cards = $$(".case-card");
-  cards.forEach((card, i) => {
-    const next = cards[i + 1];
-    if (!next) return;
-    gsap.fromTo(card, { scale: 1, filter: "brightness(1)" }, { scale: 0.92, filter: "brightness(0.6)", ease: "none", immediateRender: false, scrollTrigger: { trigger: next, start: "top 85%", end: "top 6.5rem", scrub: true } });
-  });
-
-  // 5. About: two text bands slide in opposite directions with the scroll
+  // 4. About: two text bands slide in opposite directions with the scroll
   $$(".say-band").forEach((band) => {
     const [a, b] = $$(".say-band__line", band);
     const st = { trigger: band, start: "top bottom", end: "bottom top", scrub: true };
@@ -393,7 +385,7 @@ F99.module("inner-wow", ({ $, $$, env }) => {
     if (b) gsap.fromTo(b, { xPercent: -10 }, { xPercent: 12, ease: "none", scrollTrigger: { ...st } });
   });
 
-  // 6. Cards tilt gently towards the pointer (mouse and trackpad only)
+  // 5. Cards tilt gently towards the pointer (mouse and trackpad only)
   if (env.finePointer) {
     $$("[data-tilt]").forEach((el) => {
       const rx = gsap.quickTo(el, "rotationX", { duration: 0.5, ease: "power3.out" });
@@ -409,6 +401,105 @@ F99.module("inner-wow", ({ $, $$, env }) => {
   }
 
   // Pins change page height: re-measure every trigger in page order
+  ScrollTrigger.sort();
+  ScrollTrigger.refresh();
+});
+
+/* ==== src/scripts/modules/work.js ==== */
+/* Success stories: motion for the index cards and the story pages.
+   Every block is a finished layout in CSS; .is-live switches on its pinned, animated version. */
+F99.module("work", ({ $, $$, env }) => {
+  if (!env.motion || !$(".sts, .cp")) return;
+  const wide = matchMedia("(min-width: 901px)").matches;
+  const scrub = (trigger, start, end, extra) => ({ trigger, start, end, scrub: true, invalidateOnRefresh: true, ...extra });
+
+  // Small screens get the portrait cut of the summit film
+  if (!wide) $$("video[data-phone]").forEach((v) => { v.dataset.src = `${v.dataset.phone}.mp4`; v.poster = `${v.dataset.phone}.jpg`; });
+
+  // Index: each cover opens up as it scrolls in
+  $$(".st__pic").forEach((el, i) => {
+    gsap.fromTo(el, { clipPath: "inset(12% 10% 12% 10% round 40px)", y: 40 }, { clipPath: "inset(0% 0% 0% 0% round 22px)", y: 0, duration: 1.1, delay: i ? 0 : 0.25, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%" } });
+  });
+
+  // Tier-2 Rising: the two halves of the logo lock together, then the stage comes up under them
+  const t2 = $(".t2");
+  if (t2) {
+    t2.classList.add("is-live");
+    const stage = $(".t2__stage", t2), logo = $(".t2logo", t2);
+    const centre = (axis) => () => {
+      const x = gsap.getProperty(logo, "x"), y = gsap.getProperty(logo, "y"), k = gsap.getProperty(logo, "scale");
+      gsap.set(logo, { x: 0, y: 0, scale: 1 });
+      const s = stage.getBoundingClientRect(), r = logo.getBoundingClientRect();
+      gsap.set(logo, { x, y, scale: k });
+      return axis === "x" ? s.left + s.width / 2 - r.left - r.width / 2 : axis === "y" ? s.top + s.height / 2 - r.top - r.height / 2 : Math.max(1, Math.min((s.width * (wide ? 0.44 : 0.68)) / r.width, (s.height * 0.5) / r.height));
+    };
+    gsap.fromTo($(".t2logo__a", t2), { xPercent: -130 }, { xPercent: 0, ease: "power2.out", scrollTrigger: scrub(t2, "top 85%", "top top") });
+    gsap.fromTo($(".t2logo__b", t2), { xPercent: 130 }, { xPercent: 0, ease: "power2.out", scrollTrigger: scrub(t2, "top 85%", "top top") });
+    gsap.timeline({ scrollTrigger: scrub(t2, "top top", "bottom bottom") })
+      .fromTo(logo, { x: centre("x"), y: centre("y"), scale: centre("k") }, { x: 0, y: 0, scale: 1, duration: 3, ease: "power2.inOut" }, 0.5)
+      .fromTo($(".t2__base", t2), { yPercent: 105 }, { yPercent: 0, duration: 3, ease: "power2.out" }, 0.8)
+      .fromTo($(".t2__photo img", t2), { scale: 1.3 }, { scale: 1, duration: 4.5, ease: "none" }, 0.8)
+      .fromTo($(".t2__top h2", t2), { autoAlpha: 0, x: 60 }, { autoAlpha: 1, x: 0, duration: 1.2, ease: "power2.out" }, wide ? 2.6 : 3.1)
+      .fromTo($$(".t2__nums li", t2), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, stagger: 0.35 }, 3.4)
+      .fromTo($$(".t2__nums b span", t2), { yPercent: 110 }, { yPercent: 0, duration: 0.8, stagger: 0.35, ease: "power3.out" }, 3.4)
+      .to({}, { duration: 1 });
+  }
+
+  // The day in photos: the rows slide in opposite directions with the scroll
+  const day = $(".day");
+  if (day) $$(".day__row", day).forEach((row, i) => {
+    const out = () => -(row.scrollWidth - innerWidth);
+    gsap.fromTo(row, { x: i ? out : 0 }, { x: i ? 0 : out, ease: "none", scrollTrigger: scrub(day, "top bottom", "bottom top") });
+  });
+
+  // ProfitOS: each leak is struck out as it passes the middle of the screen
+  $$(".leaks").forEach((list) => {
+    list.classList.add("is-live");
+    $$("li", list).forEach((li) => ScrollTrigger.create({ trigger: li, start: "top 62%", onEnter: () => li.classList.add("is-fixed"), onLeaveBack: () => li.classList.remove("is-fixed") }));
+  });
+
+  // The sample call plays out: lines arrive, the lead is sorted, the follow-up is booked
+  $$(".demo").forEach((d) => {
+    gsap.timeline({ scrollTrigger: { trigger: d, start: "top 85%" } })
+      .from($$(".demo__say", d), { autoAlpha: 0, y: 26, scale: 0.92, duration: 0.5, stagger: 0.45, ease: "back.out(1.6)" }, 0.1)
+      .from($$(".demo__tags span", d), { autoAlpha: 0, y: 18, duration: 0.45, stagger: 0.18, ease: "power3.out" }, ">0.1")
+      .from($(".demo__next", d), { autoAlpha: 0, scale: 0.85, duration: 0.6, ease: "back.out(2)" }, ">0.1");
+  });
+
+  // RunFactory: the reels fan out from one stack (a swipe row on small screens)
+  $$(".reels").forEach((row) => {
+    if (!wide) return;
+    const all = $$(".rf", row);
+    gsap.fromTo(all, {
+      x: (i, el) => row.offsetWidth / 2 - (el.offsetLeft - row.offsetLeft) - el.offsetWidth / 2, rotation: (i) => (i - 4) * 6, y: (i) => Math.abs(i - 4) * 10,
+    }, { x: 0, rotation: 0, y: (i) => (i % 2 ? 36 : 0), ease: "power2.out", scrollTrigger: scrub(row, "top 85%", "top 22%") });
+  });
+
+  // Every story page
+  const mark = $(".cp-hero .mark-aiwo");
+  if (mark) gsap.from(mark, { clipPath: "inset(0% 100% 0% 0%)", duration: 1.4, ease: "power3.inOut" });
+  const open = $(".cp-open");
+  if (open) gsap.fromTo(open, { clipPath: "inset(0% 9% 0% 9% round 40px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: scrub(open, "top 90%", "top 15%") });
+
+  $$("[data-fill]").forEach((el) => {
+    el.innerHTML = el.textContent.split(" ").map((w) => `<span>${w}</span>`).join(" ");
+    gsap.fromTo(el.children, { opacity: 0.16 }, { opacity: 1, stagger: 0.1, duration: 0.3, ease: "none", scrollTrigger: scrub(el, "top 80%", "bottom 45%") });
+  });
+
+  $$(".ev__look").forEach((el) => {
+    gsap.fromTo($(".web, .look > img", el), { y: 90, scale: 0.92 }, { y: 0, scale: 1, ease: "none", scrollTrigger: scrub(el, "top bottom", "top 25%") });
+    if ($(".ph", el)) gsap.fromTo($(".ph", el), { y: 220, rotation: 10 }, { y: -30, rotation: -4, ease: "none", scrollTrigger: scrub(el, "top bottom", "bottom 40%") });
+  });
+
+  // Cards are dealt in from a stack
+  $$(".cp section").forEach((sec) => {
+    const cards = $$(".deal", sec);
+    if (cards.length) gsap.from(cards, { y: 120, rotation: (i) => (i % 2 ? 9 : -9), autoAlpha: 0, duration: 0.9, stagger: 0.09, ease: "back.out(1.3)", scrollTrigger: { trigger: cards[0], start: "top 88%" } });
+  });
+
+  const roll = $(".roll");
+  if (roll) gsap.to($(".roll__in", roll), { y: () => roll.clientHeight - $(".roll__in", roll).scrollHeight, ease: "none", scrollTrigger: scrub(roll, "top 70%", "bottom 20%") });
+
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
 });
