@@ -69,16 +69,47 @@ F99.module("header", ({ $ }) => {
 });
 
 /* ==== src/scripts/modules/forms.js ==== */
-/* Forms: draft behaviour until they are wired to the WhatsApp flow / CRM */
+/* Forms: send entries to the Google Sheet web app (formEndpoint in config/site.js; script in google-sheet/) */
 F99.module("forms", ({ $, $$ }) => {
-  $$("form[data-draft]").forEach((form) => {
-    form.addEventListener("submit", (e) => {
+  $$("form[data-lead]").forEach((form) => {
+    const ok = $(".form__ok", form);
+    const fail = $(".form__fail", form);
+    const button = $("button[type=submit]", form);
+    const show = (el) => { el.classList.add("is-on"); el.focus(); };
+    let sending = false;
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!form.reportValidity()) return;
-      const ok = $(".form__ok", form);
-      ok.classList.add("is-on");
-      ok.focus();
-      form.reset();
+      if (sending) return;
+      ok.classList.remove("is-on");
+      fail.classList.remove("is-on");
+      if (!form.dataset.endpoint) return show(fail);
+
+      const body = new URLSearchParams(new FormData(form));
+      body.set("form", form.dataset.lead);
+      body.set("page", location.pathname);
+
+      sending = true;
+      button.disabled = true;
+      form.setAttribute("aria-busy", "true");
+      const timeout = new AbortController();
+      const timer = setTimeout(() => timeout.abort(), 30000);
+      try {
+        // URL-encoded body: Apps Script cannot answer the CORS preflight that JSON would trigger.
+        const res = await fetch(form.dataset.endpoint, { method: "POST", body, signal: timeout.signal });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        form.reset();
+        show(ok);
+      } catch (err) {
+        console.error("Form not saved:", err);
+        show(fail);
+      } finally {
+        clearTimeout(timer);
+        sending = false;
+        button.disabled = false;
+        form.removeAttribute("aria-busy");
+      }
     });
   });
 });

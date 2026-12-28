@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,800&family=Figtree:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/feed99.css?v=1fb6661d">
+<link rel="stylesheet" href="/assets/css/feed99.css?v=43083ebe">
 <script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js-motion");</script>
 </head>
 <body>
@@ -68,7 +68,7 @@
         <li><span>A plan: what to fix first, then campaigns and content, with monthly deliverables agreed in writing.</span></li>
       </ol>
     </div>
-    <form class="form" data-draft>
+    <form class="form" data-lead="Contact" data-endpoint="https://script.google.com/macros/s/AKfycbyMx48cdfkTmwja1vfNBoyL3IIS8ArWmYvTWeeiSps_7RfmZyLhR4fD9XweMzjpCEL5Pw/exec">
       <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" required></div>
       <div class="field"><label for="c-biz">Business</label><input id="c-biz" name="business" autocomplete="organization" required></div>
       <div class="field">
@@ -81,7 +81,9 @@
       <div class="field"><label for="c-city">City</label><input id="c-city" name="city" autocomplete="address-level2" required></div>
       <div class="field field--full"><label for="c-phone">Phone</label><input id="c-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required><span class="field__hint">We'll call or WhatsApp you on this number.</span></div>
       <div class="form__actions"><button class="btn" type="submit" data-cursor="Send">Book my call <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
-      <p class="form__ok" role="status" tabindex="-1">Thanks. We'll call you soon. (Draft site: this form isn't connected yet.)</p>
+      <div class="form__trap" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="form__ok" role="status" tabindex="-1">Thanks. We'll call you soon.</p>
+      <p class="form__fail" role="alert" tabindex="-1">Sorry, we couldn't send your details. Please <a href="https://wa.me/919791286627?text=Hi%20Feed99%20Studios%2C%20I'd%20like%20to%20talk%20about%20my%20brand.">message us on WhatsApp</a> instead.</p>
     </form>
   </div>
 </section>
@@ -123,6 +125,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="/assets/js/feed99.js?v=c5fc06e9"></script>
+<script src="/assets/js/feed99.js?v=bef042a9"></script>
 </body>
 </html>

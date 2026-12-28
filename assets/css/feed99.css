@@ -254,7 +254,11 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .field__hint { font-size: .85rem; color: var(--ink-soft); }
 .form__actions { grid-column: 1 / -1; }
 .form__ok { grid-column: 1 / -1; padding: 1rem 1.2rem; border-radius: var(--r-sm); background: var(--plum); color: var(--malli); display: none; margin: 0; }
-.form__ok.is-on { display: block; }
+.form__fail { grid-column: 1 / -1; padding: 1rem 1.2rem; border-radius: var(--r-sm); border: 2px solid var(--plum); background: #fff; color: var(--plum); display: none; margin: 0; }
+.form__fail a { font-weight: 700; text-decoration: underline; }
+.form__ok.is-on, .form__fail.is-on { display: block; }
+.form__trap { position: absolute; left: -9999px; }
+.form button:disabled { opacity: .6; cursor: wait; }
 @media (max-width: 640px) { .form { grid-template-columns: 1fr; } }
 
 /* ==== src/styles/components/motion.css ==== */
